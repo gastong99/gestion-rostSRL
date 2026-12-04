@@ -47,7 +47,10 @@ namespace TransformadoresApp.Controllers
 
             PrepareCustomer(customer);
 
-            RemoveIrrelevantCustomerModelState(customer);
+            // El model binder valida antes de ejecutar la acción. Como aquí
+            // normalizamos/recortamos cadenas, quitamos los resultados previos
+            // de esas propiedades y las validamos nuevamente sobre el valor final.
+            RemoveCustomerStringModelState();
 
             TryValidateModel(customer);
 
@@ -106,7 +109,10 @@ namespace TransformadoresApp.Controllers
 
             PrepareCustomer(customer);
 
-            RemoveIrrelevantCustomerModelState(customer);
+            // El model binder valida antes de ejecutar la acción. Como aquí
+            // normalizamos/recortamos cadenas, quitamos los resultados previos
+            // de esas propiedades y las validamos nuevamente sobre el valor final.
+            RemoveCustomerStringModelState();
 
             TryValidateModel(customer);
 
@@ -369,19 +375,30 @@ namespace TransformadoresApp.Controllers
             return View("Index", customers);
         }
 
-        private void RemoveIrrelevantCustomerModelState(Customer customer)
+        private void RemoveCustomerStringModelState()
         {
-            if (customer.CustomerType == CustomerType.Person)
+            string[] properties =
             {
-                RemoveModelStateForProperty(nameof(Customer.BusinessName));
-                RemoveModelStateForProperty(nameof(Customer.FantasyName));
-                RemoveModelStateForProperty(nameof(Customer.ContactName));
-            }
-            else if (customer.CustomerType == CustomerType.Company)
+                nameof(Customer.Code),
+                nameof(Customer.FirstName),
+                nameof(Customer.LastName),
+                nameof(Customer.DocumentNumber),
+                nameof(Customer.BusinessName),
+                nameof(Customer.FantasyName),
+                nameof(Customer.ContactName),
+                nameof(Customer.TaxId),
+                nameof(Customer.Email),
+                nameof(Customer.Phone),
+                nameof(Customer.Address),
+                nameof(Customer.City),
+                nameof(Customer.Province),
+                nameof(Customer.Country),
+                nameof(Customer.Notes)
+            };
+
+            foreach (var property in properties)
             {
-                RemoveModelStateForProperty(nameof(Customer.FirstName));
-                RemoveModelStateForProperty(nameof(Customer.LastName));
-                RemoveModelStateForProperty(nameof(Customer.DocumentNumber));
+                RemoveModelStateForProperty(property);
             }
         }
 

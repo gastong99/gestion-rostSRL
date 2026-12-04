@@ -1,4 +1,4 @@
-﻿@using TransformadoresApp.Models.Customers
+@using TransformadoresApp.Models.Customers
 
 @{
     var customerFormModel =
@@ -35,7 +35,7 @@
 
                 <input type="hidden"
                        name="showInactive"
-                       value="@(ViewBag.ShowInactive ?? false)" />
+                       value="@(ViewBag.ShowInactive == true ? "true" : "false")" />
 
                 <div class="modal-body">
 

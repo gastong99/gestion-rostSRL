@@ -1,4 +1,4 @@
-﻿@{
+@{
     var supplierFormModel =
         ViewData["SupplierEditModel"]
         as TransformadoresApp.Models.Purchasing.Supplier
@@ -26,7 +26,7 @@
                 @Html.AntiForgeryToken()
                 <input type="hidden"
                    name="showInactive"
-                   value="@(ViewBag.ShowInactive == true)" />
+                   value="@(ViewBag.ShowInactive == true ? "true" : "false")" />
 
                 <div class="modal-body">
                     <partial name="~/Views/Shared/Forms/Suppliers/_EditForm.cshtml"

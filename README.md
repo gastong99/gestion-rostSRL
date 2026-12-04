@@ -1,112 +1,204 @@
-# ERP V2 — Sistema de gestión Rostagno SRL
+# ERP V2 — Sistema de gestión interna | Rostagno SRL
 
-Aplicación web de gestión interna para una empresa industrial. El proyecto se desarrolla con ASP.NET Core MVC, Razor Views, Entity Framework Core y SQL Server. Incluye catálogos, clientes, proveedores, inventario por depósito y órdenes de compra con recepción de mercadería.
+Aplicación web de gestión desarrollada para centralizar procesos administrativos, catálogos, inventario y compras de una empresa industrial. El sistema utiliza ASP.NET Core MVC, Razor Views, Entity Framework Core y SQL Server, con autenticación basada en ASP.NET Core Identity.
 
-> Estado del proyecto: desarrollo activo. Antes de utilizarlo en producción deben completarse las tareas de seguridad, concurrencia, despliegue y aceptación documentadas en `docs/ERP-V2-AUDITORIA-TECNICA.md` (si se distribuye ese informe junto al proyecto).
+> **Estado del proyecto:** desarrollo activo. La solución cuenta con módulos funcionales y pruebas automatizadas para parte de la lógica de negocio. Antes de ofrecerla como producto comercial o desplegarla en producción deben completarse y verificarse las pruebas de integración, concurrencia, seguridad, instalación, respaldo y recuperación descritas en la guía de despliegue.
+
+## Funcionalidades y módulos
+
+### Administración
+
+- Autenticación de usuarios mediante ASP.NET Core Identity.
+- Gestión de usuarios y asignación de roles.
+- Roles de aplicación: `Administrador` y `Operador`.
+- Paneles de inicio diferenciados según permisos.
+
+### Catálogos
+
+- Categorías y clasificación de artículos.
+- Artículos, atributos y datos comerciales (costo, precio y stock mínimo).
+- Unidades de medida.
+
+### Inventario
+
+- Administración de depósitos.
+- Existencias por combinación de artículo y depósito.
+- Consulta del stock disponible y reservado.
+- Registro y consulta de movimientos de inventario.
+- Transferencias de stock entre depósitos.
+
+### Compras
+
+- Gestión de proveedores.
+- Órdenes de compra y sus líneas de detalle.
+- Confirmación y cancelación de órdenes.
+- Recepción de cantidades de artículos en depósitos.
+- Consulta de recepciones.
+
+### Clientes
+
+- Gestión de clientes personas y empresas.
+- Datos de identificación, contacto y domicilio.
+- Activación y desactivación de registros.
+
+Los módulos aplican autorización por roles desde los controladores. Las operaciones de consulta y edición no tienen necesariamente los mismos permisos; los permisos concretos están definidos en cada acción.
 
 ## Tecnologías
 
-| Capa | Tecnología |
+| Área | Tecnología |
 |---|---|
-| Backend | ASP.NET Core MVC / .NET 10 |
+| Framework web | ASP.NET Core MVC sobre .NET 10 |
 | Lenguaje | C# |
-| ORM | Entity Framework Core 10 |
-| Base de datos | SQL Server (LocalDB para desarrollo local) |
-| Autenticación | ASP.NET Core Identity |
-| Autorización | Roles `Administrador` y `Operador` |
-| Frontend | Razor Views, Bootstrap 5, JavaScript |
-| Pruebas | xUnit v3, EF Core SQLite en memoria |
+| Vistas | Razor Views |
+| ORM | Entity Framework Core 10.0.12 |
+| Base de datos | Microsoft SQL Server; LocalDB para desarrollo local en Windows |
+| Autenticación y roles | ASP.NET Core Identity |
+| Interfaz | Bootstrap, JavaScript y Bootstrap Icons |
+| Validación cliente | jQuery Validation y jQuery Validation Unobtrusive |
+| Librerías de interfaz adicionales | intl-tel-input e IMask |
+| Pruebas | xUnit v3, Microsoft.NET.Test.Sdk y EF Core SQLite |
 
-## Módulos actuales
+Las librerías frontend utilizadas por las vistas están incluidas en `TransformadoresApp/wwwroot/lib`. Esa carpeta forma parte de la aplicación y debe mantenerse en el repositorio y en cualquier distribución.
 
-- Administración de usuarios y roles.
-- Catálogos: categorías, artículos y unidades de medida.
-- Inventario: depósitos, stock, movimientos y transferencias.
-- Compras: proveedores, órdenes de compra, líneas y recepción.
-- Clientes.
-- Paneles de inicio según permisos.
-
-## Requisitos de desarrollo
+## Requisitos para desarrollo
 
 - SDK de .NET 10.
-- Visual Studio 2022 actualizado o editor compatible.
-- SQL Server LocalDB (incluido en las instalaciones habituales de Visual Studio en Windows).
-- Git.
+- SQL Server LocalDB en Windows para utilizar la configuración de desarrollo incluida, o una instancia SQL Server configurada mediante la cadena de conexión.
+- Visual Studio con soporte para .NET 10 o cualquier editor compatible con .NET CLI.
+- Git para clonar y versionar el proyecto.
+
+## Estructura de la solución
+
+```text
+ERP-V2/
+├── TransformadoresApp/
+│   ├── Areas/Identity/       # Páginas de autenticación de Identity
+│   ├── Controllers/          # Controladores MVC y acciones autorizadas
+│   ├── Data/                  # ApplicationDbContext y seeders
+│   ├── Migrations/            # Migraciones de Entity Framework Core
+│   ├── Models/                # Entidades agrupadas por dominio
+│   │   ├── Catalogs/
+│   │   ├── Customers/
+│   │   ├── Inventory/
+│   │   └── Purchasing/
+│   ├── Services/              # Lógica de Inventario y Compras
+│   │   ├── Interfaces/
+│   │   ├── Inventory/
+│   │   └── Purchasing/
+│   ├── ViewModels/             # Modelos para vistas administrativas
+│   ├── Views/                  # Vistas, modales y formularios Razor
+│   ├── wwwroot/                # CSS, JavaScript, imágenes y librerías
+│   └── TransformadoresApp.csproj
+├── TransformadoresApp.Tests/   # Pruebas automatizadas
+├── TransformadoresApp.sln
+├── global.json
+└── README.md
+```
+
+La solución separa los controladores MVC, las entidades de dominio, el acceso a datos y los servicios de Inventario y Compras. Los servicios se registran mediante inyección de dependencias en `Program.cs`.
 
 ## Configuración local
 
-1. Clonar el repositorio y abrir `TransformadoresApp.sln`.
-2. Restaurar paquetes:
+Todos los comandos siguientes se ejecutan desde la carpeta raíz, donde se encuentra `TransformadoresApp.sln`.
 
-   ```powershell
-   dotnet restore TransformadoresApp.sln
-   ```
+### 1. Restaurar dependencias
 
-3. Configurar la conexión en `TransformadoresApp/appsettings.json` o, preferentemente, mediante la variable de entorno `ConnectionStrings__DefaultConnection`.
+```powershell
+dotnet restore TransformadoresApp.sln
+```
 
-   Valor de desarrollo LocalDB:
+### 2. Configurar la conexión a SQL Server
 
-   ```text
-   Server=(localdb)\MSSQLLocalDB;Database=TransformadoresDb;Trusted_Connection=True;MultipleActiveResultSets=true
-   ```
+La configuración incluida en `TransformadoresApp/appsettings.json` utiliza SQL Server LocalDB:
 
-4. Configurar las credenciales del administrador inicial mediante variables de entorno **antes del primer arranque**. No hay una contraseña predeterminada en el código:
+```text
+Server=(localdb)\MSSQLLocalDB;Database=TransformadoresDb;Trusted_Connection=True;
+```
 
-   ```powershell
-   $env:BootstrapAdmin__Email = "admin@tu-dominio.local"
-   $env:BootstrapAdmin__Password = "Usa-Una-Frase-Larga-2026!"
-   ```
+Para utilizar otra instancia, configurá la variable de entorno `ConnectionStrings__DefaultConnection`. Por ejemplo, en PowerShell:
 
-   La contraseña debe cumplir la política de Identity (12 caracteres como mínimo, mayúscula, minúscula, número y carácter no alfanumérico). Elegí una contraseña única y no uses el ejemplo. Si tu LocalDB ya fue inicializada con la versión anterior, la cuenta antigua no se elimina ni cambia automáticamente: actualizá su contraseña y revisá las cuentas existentes antes de exponer la aplicación.
+```powershell
+$env:ConnectionStrings__DefaultConnection = "Server=SERVIDOR;Database=TransformadoresDb;Trusted_Connection=True;TrustServerCertificate=True;"
+```
 
-5. Ejecutar:
+No guardes credenciales ni cadenas de conexión sensibles en el repositorio. Para ambientes compartidos o producción, utilizá el mecanismo de secretos del entorno de hosting.
 
-   ```powershell
-   dotnet run --project TransformadoresApp
-   ```
+### 3. Configurar el administrador inicial
 
-   En Development, la aplicación aplica las migraciones y carga las unidades de medida iniciales. El administrador se crea si se configuraron ambas variables `BootstrapAdmin__Email` y `BootstrapAdmin__Password` y ese email aún no existe.
+La aplicación crea los roles `Administrador` y `Operador` durante la inicialización. La creación del administrador inicial requiere configurar **ambas** variables de entorno antes del primer arranque:
 
-6. Después de confirmar que el administrador inicial fue creado, eliminá las variables de entorno del proceso/sesión. La cuenta y su rol permanecen en la base de datos.
+```powershell
+$env:BootstrapAdmin__Email = "admin@tu-dominio.local"
+$env:BootstrapAdmin__Password = "Usa-Una-Frase-Larga-2026!"
+```
 
-## Pruebas
+El ejemplo es ilustrativo: reemplazalo por una contraseña única que no esté incluida en el repositorio. La política configurada en Identity requiere:
+
+- 12 caracteres como mínimo.
+- Al menos una mayúscula y una minúscula.
+- Al menos un número.
+- Al menos un carácter no alfanumérico.
+
+Si las variables no están configuradas, se crean los roles, pero se omite la creación automática del administrador. El seeder no cambia la contraseña de una cuenta existente. Una vez creado el administrador inicial, quitá las variables del entorno o de la sesión:
+
+```powershell
+Remove-Item Env:BootstrapAdmin__Email -ErrorAction SilentlyContinue
+Remove-Item Env:BootstrapAdmin__Password -ErrorAction SilentlyContinue
+```
+
+Los usuarios posteriores se gestionan desde el módulo de Administración, según los permisos de la aplicación.
+
+### 4. Ejecutar la aplicación
+
+El perfil HTTPS de `TransformadoresApp/Properties/launchSettings.json` configura el entorno `Development`. Para iniciarlo desde la consola:
+
+```powershell
+dotnet run --project TransformadoresApp --launch-profile https
+```
+
+También podés abrir `TransformadoresApp.sln` en Visual Studio y ejecutar el perfil HTTPS. La aplicación configura cultura `es-AR` como predeterminada y admite `es-AR` y `es-ES`.
+
+### Inicialización de base de datos
+
+- En entorno `Development`, `Program.cs` aplica automáticamente las migraciones pendientes al iniciar.
+- El seeder de datos de referencia carga las unidades de medida iniciales (kilogramo, metro y unidad) cuando no existen.
+- En ambientes distintos de `Development`, la aplicación no ejecuta `Database.Migrate()` al arrancar. Las migraciones deben aplicarse como parte del proceso de despliegue antes de iniciar la aplicación.
+
+La guía [`TransformadoresApp/docs/CONFIGURACION-Y-DESPLIEGUE.md`](TransformadoresApp/docs/CONFIGURACION-Y-DESPLIEGUE.md) contiene pasos de preparación de base de datos, publicación y checklist de despliegue.
+
+## Compilar y ejecutar las pruebas
 
 Desde la raíz de la solución:
+
+```powershell
+dotnet build TransformadoresApp.sln
+```
 
 ```powershell
 dotnet test TransformadoresApp.sln
 ```
 
-La suite actual cubre principalmente reglas de servicios de inventario y compras. Se está ampliando para incluir controladores, Identity, seguridad, concurrencia y flujos completos.
+Para validar la configuración de publicación:
 
-## Dependencias frontend
-
-Las dependencias estáticas utilizadas por las vistas se encuentran en `TransformadoresApp/wwwroot/lib`. Esa carpeta debe conservarse/versionarse o restaurarse mediante un manifiesto reproducible; no debe excluirse de una distribución limpia, ya que las vistas referencian sus rutas directamente.
-
-## Estructura
-
-```text
-TransformadoresApp/
-├── Areas/Identity/       # Páginas de autenticación
-├── Controllers/          # Endpoints MVC
-├── Data/                # DbContext, seeders y configuración de datos
-├── Migrations/           # Migraciones EF Core
-├── Models/              # Entidades de dominio
-├── Services/             # Servicios de Inventario y Compras
-├── Views/                # Vistas y formularios Razor
-└── wwwroot/               # CSS, JavaScript, imágenes y librerías
-TransformadoresApp.Tests/  # Pruebas automatizadas
-TransformadoresApp.sln
+```powershell
+dotnet build TransformadoresApp.sln -c Release
+dotnet test TransformadoresApp.sln -c Release
 ```
 
-## Seguridad y despliegue
+El proyecto `TransformadoresApp.Tests` utiliza SQLite en memoria para aislar la base de datos de prueba. La suite incluye pruebas de validación de modelos y pruebas de servicios de inventario y compras, como movimientos, ajustes, transferencias, órdenes de compra, líneas y recepciones.
 
-- El registro público está deshabilitado; las cuentas deben provisionarse por administración.
-- No almacenar contraseñas, claves ni connection strings sensibles en el repositorio.
-- LocalDB es solo para desarrollo local. Para producción, configurar una instancia de SQL Server adecuada y permisos mínimos.
-- En producción, las migraciones no se ejecutan automáticamente al iniciar la web. Aplicarlas desde el proceso de despliegue (por ejemplo, con `dotnet ef database update --project TransformadoresApp` después de instalar `dotnet-ef` 10.x) y verificar el resultado en staging.
-- Antes de desplegar, configurar secretos, backups y restauración, y ejecutar build/tests y pruebas de aceptación.
-- La aplicación aún requiere una revisión final de concurrencia de stock/recepciones y pruebas de integración antes de considerarse apta para comercialización.
+Las pruebas actuales no sustituyen pruebas de integración HTTP, pruebas en navegador ni pruebas de concurrencia sobre SQL Server. Esos escenarios deben ejecutarse antes de considerar el sistema listo para producción.
+
+## Consideraciones de seguridad y operación
+
+- La aplicación utiliza los roles `Administrador` y `Operador` para autorizar acciones.
+- Los controladores MVC registran validación antifalsificación automática para solicitudes que modifican datos.
+- Identity exige contraseñas de al menos 12 caracteres con mayúsculas, minúsculas, números y caracteres no alfanuméricos.
+- Identity bloquea temporalmente el acceso después de cinco intentos fallidos, durante 15 minutos.
+- La cookie de autenticación está configurada como HttpOnly, Secure y SameSite Lax, con expiración de ocho horas y renovación deslizante.
+- LocalDB está previsto para desarrollo local en Windows, no para un despliegue comercial.
+- En producción deben configurarse HTTPS, secretos, permisos mínimos de base de datos, logs, copias de seguridad y un procedimiento de restauración.
+- Las operaciones concurrentes de stock y recepción requieren pruebas específicas antes de aceptar una carga multiusuario real.
 
 ## Autor
 

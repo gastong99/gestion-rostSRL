@@ -37,6 +37,9 @@ namespace TransformadoresApp.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Supplier supplier, bool showInactive = false)
         {
+            PrepareSupplier(supplier);
+            RevalidateSupplier(supplier);
+
             if (!ModelState.IsValid)
             {
                 return await ReturnToIndexWithValidation(
@@ -44,18 +47,6 @@ namespace TransformadoresApp.Controllers
                     "create",
                     showInactive);
             }
-
-            supplier.Code = supplier.Code.Trim();
-            supplier.BusinessName = supplier.BusinessName.Trim();
-            supplier.FantasyName = supplier.FantasyName?.Trim();
-            supplier.TaxId = supplier.TaxId?.Trim();
-            supplier.Email = supplier.Email?.Trim();
-            supplier.Phone = supplier.Phone?.Trim();
-            supplier.Address = supplier.Address?.Trim();
-            supplier.City = supplier.City?.Trim();
-            supplier.Province = supplier.Province?.Trim();
-            supplier.Country = supplier.Country?.Trim();
-            supplier.Notes = supplier.Notes?.Trim();
 
             var codeExists = await _context.Suppliers.AnyAsync(s => s.Code == supplier.Code);
 
@@ -71,6 +62,7 @@ namespace TransformadoresApp.Controllers
                     showInactive);
             }
 
+            supplier.Id = 0;
             supplier.IsActive = true;
 
             _context.Suppliers.Add(supplier);
@@ -88,6 +80,9 @@ namespace TransformadoresApp.Controllers
         {
             if (id != supplier.Id) return NotFound();
 
+            PrepareSupplier(supplier);
+            RevalidateSupplier(supplier);
+
             if (!ModelState.IsValid)
             {
                 return await ReturnToIndexWithValidation(
@@ -95,18 +90,6 @@ namespace TransformadoresApp.Controllers
                     "edit",
                     showInactive);
             }
-
-            supplier.Code = supplier.Code.Trim();
-            supplier.BusinessName = supplier.BusinessName.Trim();
-            supplier.FantasyName = supplier.FantasyName?.Trim();
-            supplier.TaxId = supplier.TaxId?.Trim();
-            supplier.Email = supplier.Email?.Trim();
-            supplier.Phone = supplier.Phone?.Trim();
-            supplier.Address = supplier.Address?.Trim();
-            supplier.City = supplier.City?.Trim();
-            supplier.Province = supplier.Province?.Trim();
-            supplier.Country = supplier.Country?.Trim();
-            supplier.Notes = supplier.Notes?.Trim();
 
             var existingSupplier = await _context.Suppliers.FindAsync(id);
 
@@ -206,6 +189,54 @@ namespace TransformadoresApp.Controllers
                 .ToListAsync();
 
             return Json(suppliers);
+        }
+
+        private static void PrepareSupplier(Supplier supplier)
+        {
+            supplier.Code = supplier.Code?.Trim() ?? string.Empty;
+            supplier.BusinessName = supplier.BusinessName?.Trim() ?? string.Empty;
+            supplier.FantasyName = supplier.FantasyName?.Trim();
+            supplier.TaxId = supplier.TaxId?.Trim();
+            supplier.Email = supplier.Email?.Trim();
+            supplier.Phone = supplier.Phone?.Trim();
+            supplier.Address = supplier.Address?.Trim();
+            supplier.City = supplier.City?.Trim();
+            supplier.Province = supplier.Province?.Trim();
+            supplier.Country = supplier.Country?.Trim();
+            supplier.Notes = supplier.Notes?.Trim();
+        }
+
+        private void RevalidateSupplier(Supplier supplier)
+        {
+            string[] properties =
+            {
+                nameof(Supplier.Code),
+                nameof(Supplier.BusinessName),
+                nameof(Supplier.FantasyName),
+                nameof(Supplier.TaxId),
+                nameof(Supplier.Email),
+                nameof(Supplier.Phone),
+                nameof(Supplier.Address),
+                nameof(Supplier.City),
+                nameof(Supplier.Province),
+                nameof(Supplier.Country),
+                nameof(Supplier.Notes)
+            };
+
+            foreach (var property in properties)
+            {
+                var keys = ModelState.Keys
+                    .Where(key => key.Equals(property, StringComparison.OrdinalIgnoreCase) ||
+                        key.EndsWith("." + property, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+
+                foreach (var key in keys)
+                {
+                    ModelState.Remove(key);
+                }
+            }
+
+            TryValidateModel(supplier);
         }
 
         private async Task<IActionResult> ReturnToIndexWithValidation(Supplier supplier, string modal, bool showInactive)
